@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // ISR — 1 hour. Replaces force-dynamic.
 
 const ORDER_BADGE: Record<string, { label: string; color: string }> = {
   "Repeat Order":  { label: "🔄 Repeat Customer", color: "bg-purple-100 text-purple-700" },

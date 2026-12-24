@@ -10,20 +10,20 @@
 
 let _keyIdx = 0;
 
-// Models in priority order — all confirmed working with these API keys
+// Models in priority order — confirmed working model names
 const VISION_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.5-flash",
-  "gemini-3.7-flash",
-  "gemini-3.6-flash",
-  "gemini-flash-latest",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-exp",
+  "gemini-1.5-flash",
+  "gemini-1.5-flash-latest",
+  "gemini-1.5-pro",
 ];
 
 const TEXT_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.5-flash",
-  "gemini-3.7-flash",
-  "gemini-flash-latest",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-exp",
+  "gemini-1.5-flash",
+  "gemini-1.5-flash-latest",
 ];
 
 function getGeminiKeys(): string[] {

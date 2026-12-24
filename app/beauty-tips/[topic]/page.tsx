@@ -1,4 +1,7 @@
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 6 hours. Replaces force-dynamic.
+// Pre-builds all 4 topic pages at deploy so Google gets instant HTML.
+export const revalidate = 21600;
+export const dynamicParams = false;
 
 import { Metadata } from "next";
 import { notFound } from "next/navigation";

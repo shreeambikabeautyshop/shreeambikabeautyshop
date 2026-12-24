@@ -1,4 +1,5 @@
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 2 hours. Replaces force-dynamic.
+export const revalidate = 7200;
 
 import { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";

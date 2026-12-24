@@ -12,7 +12,6 @@ export default function robots(): MetadataRoute.Robots {
           "/categories/",
           "/brands/",
           "/blog/",
-          "/blog/",
           "/about",
           "/contact",
           "/faq",

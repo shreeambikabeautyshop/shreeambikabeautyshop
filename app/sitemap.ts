@@ -95,7 +95,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/occasions/festival`,            lastModified: now, changeFrequency: "monthly", priority: 0.75 },
     { url: `${BASE}/occasions/travel`,              lastModified: now, changeFrequency: "monthly", priority: 0.68 },
     { url: `${BASE}/occasions/gifting`,             lastModified: now, changeFrequency: "monthly", priority: 0.72 },
-    // Categories
+    // Categories — parent listing + individual category pages
+    { url: `${BASE}/categories`,                    lastModified: now, changeFrequency: "weekly",  priority: 0.90 },
     { url: `${BASE}/categories/makeup`,             lastModified: now, changeFrequency: "weekly",  priority: 0.88 },
     { url: `${BASE}/categories/skincare`,           lastModified: now, changeFrequency: "weekly",  priority: 0.88 },
     { url: `${BASE}/categories/haircare`,           lastModified: now, changeFrequency: "weekly",  priority: 0.85 },

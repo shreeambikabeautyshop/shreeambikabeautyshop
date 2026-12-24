@@ -7,7 +7,10 @@ import Footer from "@/app/components/Footer";
 import WhatsAppFloat from "@/app/components/WhatsAppFloat";
 import ProductGrid from "@/app/components/ProductGrid";
 
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 4 hours. Replaces force-dynamic.
+// Pre-builds all 8 occasion pages at deploy so Google gets instant HTML.
+export const revalidate = 14400;
+export const dynamicParams = false; // only the 8 known occasions exist
 
 type OccasionMeta = {
   title: string;

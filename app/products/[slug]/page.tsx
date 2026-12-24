@@ -96,15 +96,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   const title = p.seo_title ||
     `Buy ${p.name} | ${p.brand} | ₹${p.price} | Shree Ambika Beauty Shop Mumbai`;
 
-  // Rich description with buying signals — always has enough content for Google
   const desc = p.seo_description ||
-    `Buy ${p.name} by ${p.brand} at ₹${p.price}${p.discount ? ` (${p.discount}% OFF MRP ₹${p.mrp})` : ""}. 100% original ${p.category} product. Same day delivery in Mumbai. Pan India 4–7 days delivery. Cash on delivery available. WhatsApp Vinod: +918291455297. Shree Ambika Beauty Shop, Dahisar East Mumbai — trusted since 2001.`;
+    `Buy ${p.name} by ${p.brand} at ₹${p.price}${p.discount ? ` (${p.discount}% OFF MRP ₹${p.mrp})` : ""}. 100% original ${p.category} product. Same day delivery in Mumbai. Pan India 4–7 days. COD available. WhatsApp Vinod: +918291455297. Shree Ambika Beauty Shop, Dahisar East Mumbai — trusted since 2001.`;
 
-  // Only index product pages that have enough content for Google to value them
-  const hasContent = !!(p.description || p.how_to_use || (p.key_benefits?.length > 0) || (p.faq?.length > 0));
-  const robotsMeta = hasContent
-    ? { index: true, follow: true }
-    : { index: true, follow: true }; // Still index, but with rich fallback desc above
+  // Always index — even thin-content products get rich fallback description above
+  const robotsMeta = { index: true, follow: true };
+
+  // Canonical always uses slug (never raw id) — consistent with sitemap + schema
+  const canonicalSlug = p.slug && p.slug.trim() !== "" ? p.slug : p.id;
+  const canonicalUrl = `https://www.shreeambikabeauty.com/products/${canonicalSlug}`;
 
   return {
     title,
@@ -121,13 +121,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     openGraph: {
       title,
       description: desc,
-      images: p.images?.[0] ? [{ url: p.images[0], width: 800, height: 800, alt: `${p.name} - ${p.brand} | Shree Ambika Beauty Shop Mumbai` }] : [],
+      images: p.images?.[0]
+        ? [{ url: p.images[0], width: 800, height: 800, alt: `${p.name} — ${p.brand} | Shree Ambika Beauty Shop Mumbai` }]
+        : [],
       type: "website",
-      url: `https://www.shreeambikabeauty.com/products/${p.slug || p.id}`,
+      url: canonicalUrl,
       siteName: "Shree Ambika Beauty Shop",
       locale: "en_IN",
     },
-    alternates: { canonical: `https://www.shreeambikabeauty.com/products/${p.slug || p.id}` },
+    alternates: { canonical: canonicalUrl },
   };
 }
 
@@ -151,45 +153,73 @@ export default async function ProductPage({ params }: { params: { slug: string }
   if (!p) notFound();
 
   const related = await getRelated(p.category, p.id);
-  const productUrl = `https://www.shreeambikabeauty.com/products/${p.slug || p.id}`;
+  const canonicalSlug = p.slug && p.slug.trim() !== "" ? p.slug : p.id;
+  const productUrl = `https://www.shreeambikabeauty.com/products/${canonicalSlug}`;
+
+  // Price valid until 90 days from now — Merchant Center requires this
+  const priceValidUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
 
   // JSON-LD schemas
   const productSchema = {
-    "@context": "https://schema.org", "@type": "Product",
+    "@context": "https://schema.org",
+    "@type": "Product",
     name: p.name,
-    description: p.description || `${p.name} by ${p.brand}. 100% original ${p.category} product. Buy online from Shree Ambika Beauty Shop Mumbai.`,
-    image: p.images || [],
-    sku: p.slug || p.id,
+    description: p.description ||
+      `${p.name} by ${p.brand}. 100% original ${p.category} product at Shree Ambika Beauty Shop Mumbai. Buy online with same-day delivery in Mumbai.`,
+    image: Array.isArray(p.images) && p.images.length > 0 ? p.images : undefined,
+    sku: canonicalSlug,
+    mpn: canonicalSlug,
     brand: { "@type": "Brand", name: p.brand },
     url: productUrl,
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
       price: p.price,
-      priceValidUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+      priceValidUntil,
       url: productUrl,
-      availability: p.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability: p.in_stock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "IN",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 3,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/FreeReturn",
+      },
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
-        deliveryTime: { "@type": "ShippingDeliveryTime", businessDays: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"] }, cutoffTime: "14:00:00+05:30", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 7, unitCode: "DAY" } },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 7, unitCode: "DAY" },
+        },
+        shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "INR" },
       },
       seller: {
-        "@type": "LocalBusiness",
+        "@type": "Organization",
+        "@id": "https://www.shreeambikabeauty.com/#business",
         name: "Shree Ambika Beauty Shop",
         telephone: "+918291455297",
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: "Shop No. 8, Ashapura Shopping Centre, C S Complex, Road No. 2, Near Shanji Hotel, Anand Nagar",
-          addressLocality: "Mumbai", addressRegion: "Maharashtra", postalCode: "400068", addressCountry: "IN",
-        },
+        url: "https://www.shreeambikabeauty.com",
       },
     },
-    ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.reviews_count || 1, bestRating: 5, worstRating: 1 } } : {}),
+    // Only include aggregateRating when genuine reviews exist on the page
+    ...(p.rating && p.reviews_count > 0 ? {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: p.rating,
+        reviewCount: p.reviews_count,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    } : {}),
   };
 
-  // Breadcrumb schema — helps Google understand site structure
+  // Breadcrumb schema
   const breadcrumbSchema = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [
@@ -228,7 +258,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <FiChevronRight size={10} />
             <Link href="/products" className="hover:text-brand-primary">Products</Link>
             <FiChevronRight size={10} />
-            <Link href={`/categories/${p.category?.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-brand-primary">{p.category}</Link>
+            <Link href={`/categories/${p.category?.toLowerCase().replace(/\s+/g, "-").replace(/&/g, "").replace(/--/g, "-")}`} className="hover:text-brand-primary">{p.category}</Link>
             <FiChevronRight size={10} />
             <span className="text-gray-600 line-clamp-1 max-w-xs">{p.name}</span>
           </nav>

@@ -108,9 +108,45 @@ const quickLinks = [
 ];
 
 export default function AboutPage() {
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "Store"],
+    "@id": "https://www.shreeambikabeauty.com/#business",
+    name: "Shree Ambika Beauty Shop",
+    alternateName: "Shree Ambika Choice Center",
+    description: "Mumbai's most trusted beauty shop since 2001. Founded by Vinod Goswami in Dahisar East. 100% original cosmetics, makeup, skincare, haircare from 500+ brands.",
+    url: "https://www.shreeambikabeauty.com",
+    telephone: "+918291455297",
+    email: "shreeambikabeautyshop@gmail.com",
+    foundingDate: "2001",
+    founder: { "@type": "Person", name: "Vinod Goswami", jobTitle: "Founder & Owner" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Shop No. 8, Ashapura Shopping Centre, C S Complex, Road No. 2, Near Shanji Hotel, Anand Nagar",
+      addressLocality: "Dahisar East",
+      addressRegion: "Maharashtra",
+      postalCode: "400068",
+      addressCountry: "IN",
+    },
+    geo: { "@type": "GeoCoordinates", latitude: "19.2561", longitude: "72.8637" },
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      opens: "09:00",
+      closes: "22:00",
+    }],
+    priceRange: "₹₹",
+    image: "https://res.cloudinary.com/zjlchjal/image/upload/v1784047036/slider-1_orhz8e.png",
+    sameAs: [
+      "https://instagram.com/shreeambikabeautyshop",
+      "https://wa.me/918291455297",
+    ],
+  };
+
   return (
     <>
       <Navbar />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }} />
       <main className="min-h-screen bg-gray-50">
 
         {/* ── Hero ─────────────────────────────────────────── */}

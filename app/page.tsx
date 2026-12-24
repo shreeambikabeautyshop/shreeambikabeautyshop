@@ -41,8 +41,77 @@ const trustFeatures = [
 ];
 
 export default function HomePage() {
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "Store"],
+    "@id": "https://www.shreeambikabeauty.com/#business",
+    name: "Shree Ambika Beauty Shop",
+    alternateName: "Shree Ambika Choice Center",
+    description: "Mumbai's most trusted beauty shop since 2001. 100% original cosmetics, makeup, skincare, haircare from 500+ brands. Same-day delivery in Mumbai. Pan India shipping.",
+    url: "https://www.shreeambikabeauty.com",
+    telephone: "+918291455297",
+    email: "shreeambikabeautyshop@gmail.com",
+    foundingDate: "2001",
+    founder: { "@type": "Person", name: "Vinod Goswami" },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Shop No. 8, Ashapura Shopping Centre, C S Complex, Road No. 2, Near Shanji Hotel, Anand Nagar",
+      addressLocality: "Dahisar East",
+      addressRegion: "Maharashtra",
+      postalCode: "400068",
+      addressCountry: "IN",
+    },
+    geo: { "@type": "GeoCoordinates", latitude: "19.2561", longitude: "72.8637" },
+    openingHoursSpecification: [{
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      opens: "09:00",
+      closes: "22:00",
+    }],
+    priceRange: "₹₹",
+    currenciesAccepted: "INR",
+    paymentAccepted: "Cash, UPI, Credit Card, Debit Card, Net Banking, COD",
+    areaServed: [
+      { "@type": "City", name: "Mumbai" },
+      { "@type": "State", name: "Maharashtra" },
+      { "@type": "Country", name: "India" },
+    ],
+    hasMap: "https://maps.google.com/?cid=18016994614143467390",
+    image: "https://res.cloudinary.com/zjlchjal/image/upload/v1784563982/shree-ambika-beauty-shop-logo_wdds5i.png",
+    logo: "https://res.cloudinary.com/zjlchjal/image/upload/v1784563982/shree-ambika-beauty-shop-logo_wdds5i.png",
+    sameAs: [
+      "https://instagram.com/shreeambikabeautyshop",
+      "https://wa.me/918291455297",
+    ],
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.8",
+      reviewCount: "10000",
+      bestRating: "5",
+      worstRating: "1",
+    },
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://www.shreeambikabeauty.com/#website",
+    url: "https://www.shreeambikabeauty.com",
+    name: "Shree Ambika Beauty Shop",
+    description: "Buy 100% original beauty products online from Mumbai's most trusted beauty shop since 2001.",
+    publisher: { "@id": "https://www.shreeambikabeauty.com/#business" },
+    inLanguage: "en-IN",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: "https://www.shreeambikabeauty.com/products?q={search_term_string}" },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
       <Navbar />
 
       <main>

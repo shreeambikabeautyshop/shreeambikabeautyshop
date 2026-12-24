@@ -6,7 +6,10 @@ import Footer from "@/app/components/Footer";
 import WhatsAppFloat from "@/app/components/WhatsAppFloat";
 import ProductGrid from "@/app/components/ProductGrid";
 
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 4 hours. Replaces force-dynamic.
+// Pre-builds all 15 brand pages at deploy so Google gets instant HTML.
+export const revalidate = 14400;
+export const dynamicParams = true; // allow unknown brand slugs to be generated on demand
 
 // Brand slug → display name + SEO data
 // slug is lowercase, hyphenated version of brand name

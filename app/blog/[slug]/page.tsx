@@ -2,7 +2,25 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 12 hours.
+// Switching from force-dynamic → ISR so Google gets pre-rendered HTML
+// instead of waiting for SSR on every crawl. This fixes the "Crawled – not indexed"
+// issue for blog posts (Google was giving up on slow SSR responses).
+export const revalidate = 43200; // 12 hours
+export const dynamicParams = true;
+
+// Pre-build all published blog posts at deploy time
+export async function generateStaticParams() {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+  const { data } = await supabase
+    .from("blog_posts")
+    .select("slug")
+    .eq("is_published", true);
+  return (data || []).filter((b) => b.slug).map((b) => ({ slug: b.slug as string }));
+}
 import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/app/components/Navbar";

@@ -6,7 +6,9 @@ import Footer from "@/app/components/Footer";
 import WhatsAppFloat from "@/app/components/WhatsAppFloat";
 import ProductsClient from "./ProductsClient";
 
-export const dynamic = "force-dynamic";
+// ISR — revalidate every 30 minutes. Replaces force-dynamic.
+// Google now gets a pre-rendered product list instead of a cold SSR render.
+export const revalidate = 1800;
 
 export const metadata: Metadata = {
   title: "Buy Original Beauty Products Mumbai | 500+ Brands | COD | Shree Ambika Dahisar",
@@ -42,7 +44,7 @@ export default async function ProductsPage() {
     "itemListElement": products.slice(0, 50).map((p, i) => ({
       "@type": "ListItem",
       "position": i + 1,
-      "url": `https://www.shreeambikabeauty.com/products/${p.slug || p.id}`,
+      "url": `https://www.shreeambikabeauty.com/products/${p.slug}`,
       "name": p.name,
     })),
   };
