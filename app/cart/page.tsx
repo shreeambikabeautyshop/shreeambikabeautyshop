@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
-import RazorpayCheckout from "@/app/components/RazorpayCheckout";
+import UpiCheckout from "@/app/components/UpiCheckout";
 import { useCart } from "@/app/context/CartContext";
 import { useUser } from "@/app/context/UserContext";
 import { useSettings } from "@/app/context/SettingsContext";
@@ -92,7 +92,7 @@ export default function CartPage() {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [paymentDone, setPaymentDone] = useState(false);
   const [receiptNo,  setReceiptNo]  = useState("");
-  const [paymentId,  setPaymentId]  = useState("");
+  const [utrNumber,  setUtrNumber]  = useState("");
   // Capture items/amounts at payment time (before cart clear)
   const [paidItems,    setPaidItems]    = useState<typeof items>([]);
   const [paidSubtotal, setPaidSubtotal] = useState(0);
@@ -238,7 +238,7 @@ export default function CartPage() {
 
   <div class="section">
     <div class="info-row"><span>Receipt No:</span><span class="info-val">${receiptNo}</span></div>
-    <div class="info-row"><span>Payment ID:</span><span class="info-val" style="font-family:monospace;font-size:11px">${paymentId}</span></div>
+    <div class="info-row"><span>UTR Number:</span><span class="info-val" style="font-family:monospace;font-size:11px">${utrNumber}</span></div>
     <div class="info-row"><span>Date & Time:</span><span class="info-val">${date}</span></div>
     <div class="info-row"><span>Status:</span><span class="success-badge">PAID</span></div>
   </div>
@@ -276,7 +276,7 @@ export default function CartPage() {
 
   <div class="footer">
     Thank you for shopping with Shree Ambika Beauty Shop! ♡<br>
-    www.shreeambikabeauty.com | Powered by Razorpay
+    www.shreeambikabeauty.com | Paid via UPI
   </div>
 </body></html>`;
   };
@@ -382,8 +382,8 @@ export default function CartPage() {
                 <span className="font-bold text-gray-800">{receiptNo}</span>
               </div>
               <div className="flex justify-between text-sm mb-2">
-                <span className="text-gray-500">Payment ID:</span>
-                <span className="font-mono text-xs text-gray-500 break-all">{paymentId}</span>
+                <span className="text-gray-500">UTR Number:</span>
+                <span className="font-mono text-xs text-gray-500 break-all">{utrNumber}</span>
               </div>
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-gray-500">Items:</span>
@@ -421,7 +421,7 @@ export default function CartPage() {
             <div className="flex flex-col gap-3 slide-up-3">
               <a
                 href={`https://wa.me/918291455297?text=${encodeURIComponent(
-                  `Hi Vinod! Payment done\nReceipt: ${receiptNo}\nPayment ID: ${paymentId}\nAmount: Rs.${paidTotal}\nPlease confirm my order dispatch.`
+                  `Hi Vinod! Payment done\nReceipt: ${receiptNo}\nUTR: ${utrNumber}\nAmount: Rs.${paidTotal}\nPlease confirm my order dispatch.`
                 )}`}
                 target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-sm transition-colors shadow-sm"
@@ -722,10 +722,10 @@ export default function CartPage() {
                   {(mode === "pickup" || selectedOption) && (
                     <div className="mt-4 space-y-3">
 
-                      {/* Option 1 — Pay Online via Razorpay */}
+                      {/* Option 1 — Pay Online via UPI (0% fees) */}
                       <div>
-                        <p className="text-xs font-bold text-gray-600 mb-2">💳 Pay Online (Instant Confirmation):</p>
-                        <RazorpayCheckout
+                        <p className="text-xs font-bold text-gray-600 mb-2">🏦 Pay Online via UPI (0% Extra Charges):</p>
+                        <UpiCheckout
                           items={items.map(i => ({
                             id: i.id, name: i.name, brand: i.brand,
                             price: i.price, qty: i.qty,
@@ -736,6 +736,8 @@ export default function CartPage() {
                             email:     customer?.email,
                             address:   customer?.address,
                             pincode:   pincode,
+                            city:      customer?.city,
+                            state:     customer?.state,
                           }}
                           subtotal={subtotal}
                           deliveryCharge={deliveryCharge}
@@ -743,9 +745,9 @@ export default function CartPage() {
                           deliveryPincode={pincode}
                           courierName={selectedOption?.courier}
                           courierDays={selectedOption?.days}
-                          onSuccess={(rno, pid, courierN, edd) => {
+                          onSuccess={(rno, utr, courierN, edd) => {
                             setReceiptNo(rno);
-                            setPaymentId(pid);
+                            setUtrNumber(utr);
                             // Capture before clear
                             setPaidItems([...items]);
                             setPaidSubtotal(subtotal);

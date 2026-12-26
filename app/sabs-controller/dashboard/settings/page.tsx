@@ -295,6 +295,131 @@ export default function SettingsPage() {
         )}
       </button>
 
+      {/* ── UPI Gateway Setup ── */}
+      <UpiGatewaySetup />
+
+    </div>
+  );
+}
+
+// ── UPI Gateway Setup Component ───────────────────────────────────────────────
+function UpiGatewaySetup() {
+  const [migrating, setMigrating] = useState(false);
+  const [migrateResult, setMigrateResult] = useState<{ success?: boolean; message?: string; sql?: string } | null>(null);
+
+  const runMigration = async () => {
+    setMigrating(true);
+    setMigrateResult(null);
+    try {
+      const res  = await fetch("/api/admin/migrate-upi", { method: "POST" });
+      const data = await res.json();
+      setMigrateResult(data);
+    } catch (e) {
+      setMigrateResult({ success: false, message: e instanceof Error ? e.message : "Failed" });
+    }
+    setMigrating(false);
+  };
+
+  return (
+    <div className="mt-10 border-t border-gray-100 pt-8">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="text-lg">🏦</span>
+        <h2 className="font-bold text-gray-700 text-sm uppercase tracking-wide">UPI Gateway Setup</h2>
+        <span className="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">0% Fees</span>
+      </div>
+
+      {/* Step guide */}
+      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 mb-5 text-sm">
+        <p className="font-bold text-blue-800 mb-3">📋 Setup Steps (One Time):</p>
+        <ol className="space-y-2 text-blue-700 text-xs list-decimal list-inside">
+          <li>
+            Install UPI Gateway on a server/cPanel:{" "}
+            <a href="https://github.com/mynkdev-21/upi-gateway" target="_blank" rel="noopener noreferrer"
+              className="underline font-bold">github.com/mynkdev-21/upi-gateway</a>
+          </li>
+          <li>Add your UPI ID in Gateway Dashboard → Accounts</li>
+          <li>Copy API Key + Secret from Gateway Dashboard → API &amp; Webhooks</li>
+          <li>Add these in <strong>Vercel → Settings → Environment Variables</strong>:
+            <div className="bg-white rounded-xl p-3 mt-2 font-mono text-[11px] space-y-1 text-gray-700">
+              <div>UPI_GATEWAY_URL=<span className="text-blue-600">https://your-gateway-domain.com</span></div>
+              <div>UPI_GATEWAY_API_KEY=<span className="text-blue-600">key_xxx</span></div>
+              <div>UPI_GATEWAY_API_SECRET=<span className="text-blue-600">sec_xxx</span></div>
+              <div>UPI_GATEWAY_WEBHOOK_SECRET=<span className="text-blue-600">whsec_xxx</span></div>
+            </div>
+          </li>
+          <li>Set webhook URL in Gateway Dashboard → API &amp; Webhooks:
+            <div className="bg-white rounded-xl p-2 mt-1 font-mono text-[11px] text-gray-700">
+              https://www.shreeambikabeauty.com/api/verify-payment
+            </div>
+          </li>
+          <li>Click <strong>"Run DB Migration"</strong> below (adds UPI columns to orders table)</li>
+          <li>Redeploy Vercel — UPI payments will be live!</li>
+        </ol>
+      </div>
+
+      {/* Migration button */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-5">
+        <p className="font-semibold text-gray-800 text-sm mb-1">Step 6: Run DB Migration</p>
+        <p className="text-xs text-gray-400 mb-4">
+          Adds <code className="bg-gray-100 px-1 rounded">upi_order_id</code> and{" "}
+          <code className="bg-gray-100 px-1 rounded">utr_number</code> columns to the orders table.
+          Safe to run multiple times — uses IF NOT EXISTS.
+        </p>
+
+        <button
+          onClick={runMigration}
+          disabled={migrating}
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition-colors"
+        >
+          {migrating
+            ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Running...</>
+            : "🗄️ Run DB Migration"
+          }
+        </button>
+
+        {migrateResult && (
+          <div className={`mt-4 rounded-xl p-4 text-sm ${migrateResult.success ? "bg-green-50 border border-green-200 text-green-700" : "bg-red-50 border border-red-200 text-red-700"}`}>
+            <p className="font-bold mb-1">{migrateResult.success ? "✅" : "❌"} {migrateResult.message}</p>
+            {/* If auto-migration failed, show SQL to run manually */}
+            {!migrateResult.success && migrateResult.sql && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-xs font-semibold text-red-600">
+                  Run this SQL manually in Supabase → SQL Editor
+                </summary>
+                <pre className="mt-2 bg-gray-900 text-green-400 rounded-xl p-3 text-[11px] overflow-x-auto whitespace-pre-wrap">
+                  {migrateResult.sql}
+                </pre>
+                <a
+                  href="https://supabase.com/dashboard/project/aukylplgvwreaovrfher/sql/new"
+                  target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 mt-2 text-xs font-bold text-blue-600 underline"
+                >
+                  Open Supabase SQL Editor →
+                </a>
+              </details>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Current status */}
+      <div className="mt-4 bg-gray-50 rounded-2xl p-4 border border-gray-100">
+        <p className="text-xs font-bold text-gray-700 mb-2">📊 Current Payment Method Status:</p>
+        <div className="space-y-1.5 text-xs text-gray-600">
+          <div className="flex items-center gap-2">
+            <span className={`w-2 h-2 rounded-full ${process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ? "bg-red-400" : "bg-gray-300"}`} />
+            <span>Razorpay: <strong className="text-red-600">Removed (0% fee UPI kaam karega)</strong></span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-400" />
+            <span>WhatsApp Order (COD): <strong className="text-green-600">Active ✅</strong></span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-blue-400" />
+            <span>UPI Gateway: <strong className="text-blue-600">Configure karo (steps above)</strong></span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

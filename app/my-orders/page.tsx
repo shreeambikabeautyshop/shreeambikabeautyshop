@@ -12,7 +12,8 @@ type Order = {
   id: string;
   sabs_order_id: string;
   receipt_no: string;
-  razorpay_payment_id: string;
+  upi_order_id: string;
+  utr_number: string;
   product_name: string;
   grand_total: number;
   product_price?: number;

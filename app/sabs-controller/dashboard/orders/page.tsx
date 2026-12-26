@@ -12,7 +12,8 @@ interface Order {
   id: string;
   sabs_order_id: string;
   receipt_no: string;
-  razorpay_payment_id: string;
+  upi_order_id: string;
+  utr_number: string;
   shiprocket_order_id: string;
   shipment_id: string;
   awb: string | null;
@@ -105,7 +106,7 @@ export default function OrdersPage() {
     setRtsLoading(prev => ({ ...prev, [order.id]: true }));
 
     // Step 1: If no Shiprocket order yet → create it first
-    if (!order.shiprocket_order_id || order.shiprocket_order_id.startsWith("razorpay:")) {
+    if (!order.shiprocket_order_id) {
       showToast("Creating order in Shiprocket...", "success");
       try {
         // Parse items if available
@@ -469,9 +470,12 @@ export default function OrdersPage() {
                 <div className="flex-shrink-0 min-w-[140px]">
                   <p className="text-[10px] text-gray-400 font-semibold uppercase">Order ID</p>
                   <p className="text-xs font-black text-gray-800 font-mono">{order.receipt_no || order.sabs_order_id}</p>
-                  {order.payment_method === "razorpay" && (
+                  {order.utr_number && (
+                    <p className="text-[9px] text-gray-500 font-mono mt-0.5">UTR: {order.utr_number}</p>
+                  )}
+                  {(order.payment_method === "razorpay" || order.payment_method === "upi") && (
                     <span className="text-[9px] bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded mt-0.5 inline-block">
-                      Online Payment
+                      {order.payment_method === "upi" ? "UPI Payment" : "Online Payment"}
                     </span>
                   )}
                   <span className={`inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${STATUS_STYLES[order.status]}`}>
@@ -537,7 +541,7 @@ export default function OrdersPage() {
               {/* Action bar */}
               <div className="bg-gray-50 border-t border-gray-100 px-4 py-2.5 flex items-center gap-2 flex-wrap">
                 {/* Create in Shiprocket — for new orders without Shiprocket order yet */}
-                {order.status === "new" && (!order.shiprocket_order_id || order.shiprocket_order_id.startsWith("razorpay:")) && (
+                {order.status === "new" && !order.shiprocket_order_id && (
                   <button
                     onClick={() => createInShiprocket(order)}
                     disabled={srCreateLoading[order.id]}

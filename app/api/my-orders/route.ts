@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   // Try all phone formats stored in DB
   const { data, error } = await supabase
     .from("sabs_orders")
-    .select("id,sabs_order_id,receipt_no,razorpay_payment_id,product_name,product_price,grand_total,subtotal,delivery_charge,items,status,source,delivery_address,delivery_city,delivery_pincode,awb,awb_code,tracking_url,courier_name,estimated_delivery,created_at,payment_method")
+    .select("id,sabs_order_id,receipt_no,upi_order_id,utr_number,product_name,product_price,grand_total,subtotal,delivery_charge,items,status,source,delivery_address,delivery_city,delivery_pincode,awb,awb_code,tracking_url,courier_name,estimated_delivery,created_at,payment_method")
     .or(`customer_phone.eq.${phone10},customer_phone.eq.+91${phone10},customer_phone.eq.91${phone10}`)
     .order("created_at", { ascending: false });
 
