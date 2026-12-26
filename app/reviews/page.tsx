@@ -37,7 +37,7 @@ async function getReviews() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
   const { data } = await supabase
-    .from("reviews")
+    .from("customer_reviews")
     .select("id,reviewer_name,location,review_text,images,order_type,created_at")
     .order("created_at", { ascending: false });
   return data || [];

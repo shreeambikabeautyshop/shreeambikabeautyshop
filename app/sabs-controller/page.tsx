@@ -30,8 +30,11 @@ export default function AdminLogin() {
     setPin(newPin);
     setError("");
     if (val && idx < 5) refs[idx + 1].current?.focus();
-    if (newPin.every((d) => d !== "")) {
-      handleSubmit(newPin[0] + newPin[1] + newPin[2] + newPin[3]);
+    // Submit when all filled digits form a complete PIN (supports both 4 and 6 digit PINs)
+    const filled = newPin.filter((d) => d !== "");
+    const fullCode = newPin.join("");
+    if (filled.length === 4 || newPin.every((d) => d !== "")) {
+      handleSubmit(fullCode.trim());
     }
   };
 
