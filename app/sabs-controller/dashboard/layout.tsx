@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FiGrid, FiPackage, FiPlusCircle, FiLogOut, FiHome, FiStar, FiSettings, FiUsers, FiDollarSign, FiActivity, FiShield, FiTruck, FiImage, FiLayout } from "react-icons/fi";
+import { FiGrid, FiPackage, FiPlusCircle, FiLogOut, FiHome, FiStar, FiSettings, FiUsers, FiDollarSign, FiActivity, FiShield, FiTruck, FiImage, FiLayout, FiShoppingBag } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 
 const navItems = [
@@ -17,6 +17,7 @@ const navItems = [
   { label: "Orders",             href: "/sabs-controller/dashboard/orders",                    icon: <FiTruck /> },
   { label: "Visitor Analytics",  href: "/sabs-controller/dashboard/visitors",                  icon: <FiActivity /> },
   { label: "Customers",          href: "/sabs-controller/dashboard/customers",                 icon: <FiUsers /> },
+  { label: "Merchant Center",    href: "/sabs-controller/dashboard/merchant-sync",             icon: <FiShoppingBag /> },
   { label: "Security",           href: "/sabs-controller/dashboard/security",                  icon: <FiShield /> },
   { label: "Settings",           href: "/sabs-controller/dashboard/settings",                  icon: <FiSettings /> },
 ];
