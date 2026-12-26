@@ -407,6 +407,154 @@ export default function DashboardHome() {
           </div>
         </div>
       </div>
+
+      {/* SEO Panel */}
+      <SeoPanel />
+    </div>
+  );
+}
+
+// ── SEO Panel Component ────────────────────────────────────────────────────────
+function SeoPanel() {
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult]         = useState<{ success?: boolean; submitted?: number; engines?: Record<string, { status?: number; ok?: boolean; submitted?: number; failed?: number }> } | null>(null);
+  const [error, setError]           = useState("");
+
+  // High-priority URLs to submit immediately
+  const PRIORITY_URLS = [
+    "https://www.shreeambikabeauty.com",
+    "https://www.shreeambikabeauty.com/products",
+    "https://www.shreeambikabeauty.com/blog",
+    "https://www.shreeambikabeauty.com/dahisar-beauty-shop",
+    "https://www.shreeambikabeauty.com/cosmetic-shop-mumbai",
+    "https://www.shreeambikabeauty.com/borivali-beauty-shop",
+    "https://www.shreeambikabeauty.com/kandivali-beauty-shop",
+    "https://www.shreeambikabeauty.com/mira-road-beauty-delivery",
+    "https://www.shreeambikabeauty.com/malad-beauty-shop",
+    "https://www.shreeambikabeauty.com/brands",
+    "https://www.shreeambikabeauty.com/categories",
+    "https://www.shreeambikabeauty.com/occasions",
+    "https://www.shreeambikabeauty.com/faq",
+    "https://www.shreeambikabeauty.com/about",
+    "https://www.shreeambikabeauty.com/reviews",
+    "https://www.shreeambikabeauty.com/wholesale",
+    "https://www.shreeambikabeauty.com/beauty-tips",
+    "https://www.shreeambikabeauty.com/brands/lakme",
+    "https://www.shreeambikabeauty.com/brands/maybelline",
+    "https://www.shreeambikabeauty.com/brands/loreal-professionnel",
+    "https://www.shreeambikabeauty.com/brands/pilgrim",
+    "https://www.shreeambikabeauty.com/brands/wella-professionals",
+    "https://www.shreeambikabeauty.com/brands/insight-professional",
+    "https://www.shreeambikabeauty.com/brands/garnier",
+    "https://www.shreeambikabeauty.com/brands/mamaearth",
+    "https://www.shreeambikabeauty.com/categories/makeup",
+    "https://www.shreeambikabeauty.com/categories/skincare",
+    "https://www.shreeambikabeauty.com/categories/haircare",
+    "https://www.shreeambikabeauty.com/occasions/wedding",
+    "https://www.shreeambikabeauty.com/occasions/festival",
+  ];
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setError("");
+    setResult(null);
+    try {
+      const res = await fetch("/api/admin/submit-to-search-engines", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ urls: PRIORITY_URLS, type: "URL_UPDATED" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed");
+      setResult(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Submission failed");
+    }
+    setSubmitting(false);
+  };
+
+  return (
+    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="font-bold text-gray-800 text-sm flex items-center gap-2">
+            🔍 SEO & Google Indexing
+          </h3>
+          <p className="text-[10px] text-gray-400 mt-0.5">Submit pages to Google · Bing · Yandex instantly</p>
+        </div>
+        <button
+          onClick={handleSubmit}
+          disabled={submitting}
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors"
+        >
+          <FiRefreshCw size={12} className={submitting ? "animate-spin" : ""} />
+          {submitting ? "Submitting..." : "Submit to Google"}
+        </button>
+      </div>
+
+      {/* Result */}
+      {result && (
+        <div className={`rounded-xl p-3 mb-4 text-xs ${result.success ? "bg-green-50 border border-green-200" : "bg-yellow-50 border border-yellow-200"}`}>
+          <p className={`font-bold mb-2 ${result.success ? "text-green-700" : "text-yellow-700"}`}>
+            {result.success ? "✅ Submitted successfully!" : "⚠️ Partial submission"}
+          </p>
+          <div className="space-y-1">
+            {result.engines?.google && (
+              <p className="text-gray-600">
+                🔵 Google: <span className="font-bold text-green-600">{result.engines.google.submitted} URLs</span>
+                {(result.engines.google.failed ?? 0) > 0 && <span className="text-red-500 ml-1">({result.engines.google.failed} failed)</span>}
+              </p>
+            )}
+            {result.engines?.bing && (
+              <p className="text-gray-600">
+                🟠 Bing: <span className={`font-bold ${result.engines.bing.ok ? "text-green-600" : "text-red-500"}`}>{result.engines.bing.ok ? "Accepted" : `Error ${result.engines.bing.status}`}</span>
+              </p>
+            )}
+            {result.engines?.yandex && (
+              <p className="text-gray-600">
+                🔴 Yandex: <span className={`font-bold ${result.engines.yandex.ok ? "text-green-600" : "text-red-500"}`}>{result.engines.yandex.ok ? "Accepted" : `Error ${result.engines.yandex.status}`}</span>
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+      {error && <p className="text-red-500 text-xs mb-3 bg-red-50 rounded-xl p-2">{error}</p>}
+
+      {/* Links */}
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          { label: "Search Console", href: "https://search.google.com/search-console/index?resource_id=sc-domain%3Ashreeambikabeauty.com", emoji: "🔍" },
+          { label: "Validate Fix →", href: "https://search.google.com/search-console/index/drilldown?resource_id=sc-domain%3Ashreeambikabeauty.com&item_key=CRAWLED_CURRENTLY_NOT_INDEXED", emoji: "✅" },
+          { label: "Sitemap Status", href: "https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Ashreeambikabeauty.com", emoji: "🗺️" },
+          { label: "Merchant Center", href: "https://merchants.google.com", emoji: "🛒" },
+          { label: "PageSpeed Test", href: "https://pagespeed.web.dev/analysis/https-www-shreeambikabeauty-com/", emoji: "⚡" },
+          { label: "Rich Results Test", href: "https://search.google.com/test/rich-results?url=https%3A%2F%2Fwww.shreeambikabeauty.com", emoji: "📋" },
+        ].map((link) => (
+          <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 p-2.5 bg-gray-50 hover:bg-blue-50 hover:text-blue-700 rounded-xl text-xs font-semibold text-gray-600 transition-colors border border-gray-100 hover:border-blue-200">
+            <span>{link.emoji}</span> {link.label}
+          </a>
+        ))}
+      </div>
+
+      {/* Baseline reminder */}
+      <div className="mt-3 p-3 bg-brand-light rounded-xl border border-brand-accent/30">
+        <p className="text-[10px] font-bold text-brand-primary mb-1">📊 SEO Baseline (Dec 26, 2026)</p>
+        <div className="grid grid-cols-4 gap-2 text-center">
+          {[
+            { label: "Clicks", value: "125" },
+            { label: "Impressions", value: "12.7K" },
+            { label: "CTR", value: "1%" },
+            { label: "Position", value: "12.7" },
+          ].map((m) => (
+            <div key={m.label}>
+              <p className="text-xs font-black text-gray-800">{m.value}</p>
+              <p className="text-[9px] text-gray-400">{m.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[9px] text-gray-400 mt-2">Compare again in 28 days after recrawl</p>
+      </div>
     </div>
   );
 }
